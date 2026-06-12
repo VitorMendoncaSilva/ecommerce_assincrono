@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-commerce Simplificado</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --background: #f3f4f6;
+      --card-bg: #ffffff;
+      --text: #1f2937;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--background);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background: var(--card-bg);
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      width: 100%;
+      max-width: 450px;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+      text-align: center;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .form-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    button {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      background-color: var(--primary-hover);
+    }
+
+    button:disabled {
+      background-color: var(--text-muted);
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .result-container {
+      background-color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px;
+      min-height: 60px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .result-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    pre {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>E-commerce Simplificado</h2>
+  
+  <div class="form-group">
+    <input id="produto" placeholder="Digite o nome do produto...">
+    <button id="btn-pedido" onclick="criarPedido()">Fazer Pedido</button>
+  </div>
+
+  <div class="result-container">
+    <div class="result-title">Status do Pedido</div>
+    <pre id="resultado">Nenhum pedido enviado ainda.</pre>
+  </div>
+</div>
+
+<script>
+async function criarPedido(){
+  const produtoInput = document.getElementById("produto");
+  const botao = document.getElementById("btn-pedido");
+  const resultado = document.getElementById("resultado");
+  
+  const produtoNome = produtoInput.value.trim();
+  if (!produtoNome) {
+    resultado.innerText = "Por favor, digite o nome de um produto.";
+    return;
+  }
+
+  // Feedback visual de carregamento
+  botao.disabled = true;
+  botao.innerText = "Enviando...";
+  resultado.innerText = "Processando pedido...";
+
+  try {
+    const r = await fetch("http://localhost:8000/pedidos", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer meu-token"
+      },
+      body: JSON.stringify({ produto: produtoNome })
+    });
+    
+    const textoResposta = await r.text();
+    resultado.innerText = textoResposta;
+    
+    // Limpa o input se a requisição for bem-sucedida
+    if (r.ok) {
+      produtoInput.value = "";
+    }
+  } catch (error) {
+    resultado.innerText = "Erro ao conectar com o servidor: " + error.message;
+  } finally {
+    // Restaura o estado do botão
+    botao.disabled = false;
+    botao.innerText = "Fazer Pedido";
+  }
+}
+</script>
+
+</body>
+</html>
